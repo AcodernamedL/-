@@ -1,0 +1,93 @@
+# 全局开发规约
+
+## 1. 包名结构
+所有模块的包名应遵循以下规则：
+- 顶级包名：`com.industrial.platform`
+- 模块包名：`com.industrial.platform.{module}`
+  - 例如：`gateway` 模块的包名为 `com.industrial.platform.gateway`
+- 子包结构：
+  - `controller`：存放控制器类，负责处理 HTTP 请求。
+  - `service`：存放服务类，包含业务逻辑。
+  - `service.impl`：存放服务实现类。
+  - `mapper`：存放 MyBatis-Plus 的 Mapper 接口。
+  - `entity`：存放实体类。
+  - `dto`：存放数据传输对象。
+  - `vo`：存放视图对象。
+  - `config`：存放配置类。
+  - `exception`：存放自定义异常类。
+  - `util`：存放工具类。
+
+示例：
+```
+com.industrial.platform.gateway
+  ├── controller
+  ├── service
+  │   └── impl
+  ├── mapper
+  ├── entity
+  ├── dto
+  ├── vo
+  ├── config
+  ├── exception
+  └── util
+```
+
+## 2. 统一的 API 返回格式
+所有 API 的返回格式应使用统一的 `Result` 类，定义如下：
+- `code`：状态码，`200` 表示成功，其他值表示失败。
+- `message`：返回信息，描述请求结果。
+- `data`：返回数据，泛型类型。
+
+示例代码：
+```java
+public class Result<T> {
+    private int code;
+    private String message;
+    private T data;
+
+    public static <T> Result<T> success(T data) {
+        return new Result<>(200, "Success", data);
+    }
+
+    public static <T> Result<T> failure(int code, String message) {
+        return new Result<>(code, message, null);
+    }
+
+    private Result(int code, String message, T data) {
+        this.code = code;
+        this.message = message;
+        this.data = data;
+    }
+
+    // Getters and Setters
+}
+```
+
+## 3. 全局异常处理逻辑
+全局异常处理应使用 Spring 的 `@ControllerAdvice` 和 `@ExceptionHandler` 注解，捕获并处理所有未处理的异常，返回统一的 `Result` 格式。
+
+示例代码：
+```java
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(Exception.class)
+    public Result<?> handleException(Exception e) {
+        return Result.failure(500, "Internal Server Error: " + e.getMessage());
+    }
+
+    @ExceptionHandler(CustomException.class)
+    public Result<?> handleCustomException(CustomException e) {
+        return Result.failure(e.getCode(), e.getMessage());
+    }
+}
+```
+
+## 4. 其他规范
+- **日志规范**：使用 `slf4j` 记录日志，禁止使用 `System.out.println`。
+- **代码注释**：所有公共方法必须添加 Javadoc 注释，描述方法功能、参数和返回值。
+- **配置管理**：所有配置文件应存放在 `resources` 目录下，使用 `application-{profile}.yml` 进行环境区分。
+- **数据库规范**：表名使用小写字母，单词间用下划线分隔；字段名遵循相同规则。
+- **接口设计**：遵循 RESTful 风格，使用 HTTP 方法表示操作类型（GET、POST、PUT、DELETE）。
+
+# 结束

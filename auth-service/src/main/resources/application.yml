@@ -1,0 +1,32 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: auth-service
+  
+  # 1. 重新接回数据库 (MySQL 容器映射的是 3306)
+  datasource:
+    url: jdbc:mysql://localhost:3306/industrial_platform?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: root
+    password: root  # 确认你在创建 Docker MySQL 时设置的密码是否为 root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # 2. 重新接回 Redis (Redis 容器映射的是 6379)
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  # 3. 核心：重新开启 Nacos 注册功能
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+        enabled: true  # 之前是 false，现在一定要改成 true
+        namespace: public # 如果没建命名空间，默认就是 public
+    
+  # 4. 删除之前的 exclude 配置
+  # 我们不再需要这部分了，因为我们要让 Spring 自动连接数据库
+  # autoconfigure:
+  #   exclude: ... (这部分直接删掉或注释掉)

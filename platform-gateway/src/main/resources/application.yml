@@ -1,0 +1,33 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: platform-gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+    gateway:
+      # 1. 全局跨域配置 (必须在 spring.cloud.gateway 下)
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: 
+              - "http://localhost:5173"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: true # 允许携带 Cookie/凭证，微服务常用
+      
+      # 2. 路由配置
+      routes:
+        - id: knowledge-route
+          uri: lb://knowledge-service
+          predicates:
+            # 多个路径用逗号分隔，代表“或者 (OR)”
+            - Path=/api/knowledge/**, /knowledge/**
+        # ---------- 【新增这段 Auth 路由】 ----------
+        - id: auth-route
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**
